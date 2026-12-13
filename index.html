@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta de Amor</title>
+
+  <!-- Tipografías manuscritas legibles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Dancing+Script:wght@600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Hoja de estilos principal -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Lógica e interacción (sin módulos para funcionar al abrir directo) -->
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <!-- Definiciones SVG reutilizables para evitar código repetido -->
+  <svg class="definiciones-svg" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Degradado del sello de corazón -->
+      <linearGradient id="degradado-sello" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbcfe8" />
+        <stop offset="45%" stop-color="#ec4899" />
+        <stop offset="100%" stop-color="#be185d" />
+      </linearGradient>
+
+      <!-- Degradados sutiles para el papel blanco del sobre -->
+      <linearGradient id="sobre-lado-izq" x1="0%" y1="0%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="#faf3f6" />
+      </linearGradient>
+      <linearGradient id="sobre-lado-der" x1="100%" y1="0%" x2="0%" y2="50%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="#f8eef2" />
+      </linearGradient>
+      <linearGradient id="sobre-fondo-inf" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="#fbf5f8" />
+      </linearGradient>
+      <linearGradient id="sobre-solapa-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="#fcf6f9" />
+      </linearGradient>
+
+      <!-- Icono de corazón reutilizable -->
+      <symbol id="icono-corazon" viewBox="0 0 32 32">
+        <path
+          d="M16 28.2C16 28.2 4.8 21 2.7 13.8C1 8.2 5.2 3.8 10.1 3.8C12.8 3.8 14.9 5.3 16 7.3C17.1 5.3 19.2 3.8 21.9 3.8C26.8 3.8 31 8.2 29.3 13.8C27.2 21 16 28.2 16 28.2Z"
+          fill="currentColor" />
+      </symbol>
+
+      <!-- Icono de pétalo de rosa reutilizable -->
+      <symbol id="icono-petalo" viewBox="0 0 32 32">
+        <path
+          d="M16.2 3C21.8 6.4 26.5 13.4 24.8 20.6C23.4 26.2 19.3 29 15.8 29C12.1 29 7.8 25.8 6.9 20C5.8 13.1 10.2 6.8 14.8 3.5C15.3 4.8 15.8 4.8 16.2 3Z"
+          fill="currentColor" />
+      </symbol>
+
+      <!-- Iconos de música activa y silenciada -->
+      <symbol id="icono-musica-activa" viewBox="0 0 24 24">
+        <path
+          d="M9 18V6.5l10-2.2V16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+        <circle cx="6.5" cy="18" r="2.7" fill="currentColor" />
+        <circle cx="16.5" cy="16" r="2.7" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icono-musica-pausa" viewBox="0 0 24 24">
+        <path
+          d="M9 18V6.5l10-2.2V13M3.5 3.5l17 17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+        <circle cx="6.5" cy="18" r="2.7" fill="currentColor" />
+      </symbol>
+
+      <!-- Sello de corazón rosa con brillo -->
+      <symbol id="sello-corazon" viewBox="0 0 68 68">
+        <path
+          d="M34 59C34 59 8.5 42.8 4.8 26.6C2 14.4 11.2 6 21.2 6C27.1 6 31.9 9.3 34 13.9C36.1 9.3 40.9 6 46.8 6C56.8 6 66 14.4 63.2 26.6C59.5 42.8 34 59 34 59Z"
+          fill="url(#degradado-sello)" stroke="#fff5f8" stroke-width="2.2" />
+        <ellipse cx="22.5" cy="18.5" rx="5" ry="2.8" transform="rotate(-28 22.5 18.5)" fill="#ffffff"
+          fill-opacity="0.45" />
+      </symbol>
+
+      <!-- Ornamento floral y de corazones para las 4 esquinas -->
+      <symbol id="ornamento-floral-esquina" viewBox="0 0 110 110">
+        <!-- Ramas delicadas -->
+        <path d="M16 84 C12 56, 22 24, 84 16" fill="none" stroke="#f9a8d4" stroke-width="1.5" stroke-linecap="round" />
+        <!-- Hojas en tonos rosa pastel -->
+        <path d="M17 56 C8 46, 12 34, 24 38 C25 48, 22 53, 17 56 Z" fill="#fbcfe8" />
+        <path d="M56 17 C46 8, 34 12, 38 24 C48 25, 53 22, 56 17 Z" fill="#f9a8d4" />
+        <path d="M15 78 C8 70, 11 60, 20 63 C21 71, 18 75, 15 78 Z" fill="#fce7f3" />
+        <path d="M78 15 C70 8, 60 11, 63 20 C71 21, 75 18, 78 15 Z" fill="#fce7f3" />
+
+        <!-- Flor principal en esquina -->
+        <g transform="translate(28, 28)">
+          <circle cx="0" cy="-9.5" r="7.2" fill="#fbcfe8" />
+          <circle cx="9" cy="-3" r="7.2" fill="#f472b6" />
+          <circle cx="5.6" cy="7.8" r="7.2" fill="#ec4899" />
+          <circle cx="-5.6" cy="7.8" r="7.2" fill="#f9a8d4" />
+          <circle cx="-9" cy="-3" r="7.2" fill="#f472b6" />
+          <circle cx="0" cy="0" r="4.8" fill="#be185d" />
+          <circle cx="-1.2" cy="-1.2" r="1.7" fill="#fce7f3" />
+        </g>
+
+        <!-- Flor pequeña lateral superior -->
+        <g transform="translate(62, 21)">
+          <circle cx="0" cy="-5" r="4" fill="#fce7f3" />
+          <circle cx="4.8" cy="-1.5" r="4" fill="#f9a8d4" />
+          <circle cx="3" cy="4.2" r="4" fill="#f472b6" />
+          <circle cx="-3" cy="4.2" r="4" fill="#fbcfe8" />
+          <circle cx="-4.8" cy="-1.5" r="4" fill="#f9a8d4" />
+          <circle cx="0" cy="0" r="2.5" fill="#db2777" />
+        </g>
+
+        <!-- Flor pequeña lateral izquierda -->
+        <g transform="translate(21, 62)">
+          <circle cx="0" cy="-5" r="4" fill="#fce7f3" />
+          <circle cx="4.8" cy="-1.5" r="4" fill="#f9a8d4" />
+          <circle cx="3" cy="4.2" r="4" fill="#f472b6" />
+          <circle cx="-3" cy="4.2" r="4" fill="#fbcfe8" />
+          <circle cx="-4.8" cy="-1.5" r="4" fill="#f9a8d4" />
+          <circle cx="0" cy="0" r="2.5" fill="#db2777" />
+        </g>
+
+        <!-- Corazones decorativos en distintos rosas -->
+        <path
+          d="M84 25 C84 25 78.5 21.3 77.7 17.8 C77.1 15 79.3 13 81.6 13 C82.9 13 83.6 13.8 84 14.7 C84.4 13.8 85.1 13 86.4 13 C88.7 13 90.9 15 90.3 17.8 C89.5 21.3 84 25 84 25 Z"
+          fill="#ec4899" />
+        <path
+          d="M24 85 C24 85 19.2 81.8 18.5 78.6 C18 76.2 20 74.4 22 74.4 C23.1 74.4 23.7 75.1 24 75.9 C24.3 75.1 24.9 74.4 26 74.4 C28 74.4 30 76.2 29.5 78.6 C28.8 81.8 24 85 24 85 Z"
+          fill="#f472b6" />
+      </symbol>
+
+      <!-- Guirnalda divisora horizontal de flores y corazones -->
+      <symbol id="guirnalda-central" viewBox="0 0 240 34">
+        <path d="M18 17 Q68 11 102 17 M138 17 Q172 11 222 17" fill="none" stroke="#f9a8d4" stroke-width="1.3"
+          stroke-linecap="round" />
+        <!-- Florecitas laterales -->
+        <g transform="translate(76, 16)">
+          <circle cx="0" cy="-4" r="3.2" fill="#fbcfe8" />
+          <circle cx="3.8" cy="-1.2" r="3.2" fill="#f9a8d4" />
+          <circle cx="2.4" cy="3.2" r="3.2" fill="#f472b6" />
+          <circle cx="-2.4" cy="3.2" r="3.2" fill="#fbcfe8" />
+          <circle cx="-3.8" cy="-1.2" r="3.2" fill="#f9a8d4" />
+          <circle cx="0" cy="0" r="2" fill="#db2777" />
+        </g>
+        <g transform="translate(164, 16)">
+          <circle cx="0" cy="-4" r="3.2" fill="#fbcfe8" />
+          <circle cx="3.8" cy="-1.2" r="3.2" fill="#f9a8d4" />
+          <circle cx="2.4" cy="3.2" r="3.2" fill="#f472b6" />
+          <circle cx="-2.4" cy="3.2" r="3.2" fill="#fbcfe8" />
+          <circle cx="-3.8" cy="-1.2" r="3.2" fill="#f9a8d4" />
+          <circle cx="0" cy="0" r="2" fill="#db2777" />
+        </g>
+        <!-- Pequeños corazones laterales -->
+        <path
+          d="M48 21 C48 21 43.5 18 42.9 15.2 C42.4 13 44.2 11.4 46 11.4 C47 11.4 47.7 12 48 12.7 C48.3 12 49 11.4 50 11.4 C51.8 11.4 53.6 13 53.1 15.2 C52.5 18 48 21 48 21 Z"
+          fill="#f9a8d4" />
+        <path
+          d="M192 21 C192 21 187.5 18 186.9 15.2 C186.4 13 188.2 11.4 190 11.4 C191 11.4 191.7 12 192 12.7 C192.3 12 193 11.4 194 11.4 C195.8 11.4 197.6 13 197.1 15.2 C196.5 18 192 21 192 21 Z"
+          fill="#f9a8d4" />
+        <!-- Corazón central -->
+        <path
+          d="M120 26.5 C120 26.5 110.5 20.4 109.1 14.4 C108 9.8 111.7 6.5 115.6 6.5 C117.8 6.5 119.2 7.7 120 9.3 C120.8 7.7 122.2 6.5 124.4 6.5 C128.3 6.5 132 9.8 130.9 14.4 C129.5 20.4 120 26.5 120 26.5 Z"
+          fill="#ec4899" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Música de fondo automática (Hombres G - Te Quiero) -->
+  <audio id="musicaFondo" autoplay loop preload="auto">
+    <source src="Hombres%20G%20-%20Te%20Quiero%20(Espa%C3%B1ol).mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Botón discreto para controlar o activar la música -->
+  <button
+    type="button"
+    class="boton-musica"
+    id="botonMusica"
+    aria-label="Activar o pausar música de fondo"
+    aria-pressed="false">
+    <svg class="boton-musica-icono icono-sonando" viewBox="0 0 24 24" aria-hidden="true">
+      <use href="#icono-musica-activa"></use>
+    </svg>
+    <svg class="boton-musica-icono icono-silencio" viewBox="0 0 24 24" aria-hidden="true">
+      <use href="#icono-musica-pausa"></use>
+    </svg>
+    <span class="boton-musica-texto" id="textoBotonMusica">Activar música</span>
+  </button>
+
+  <!-- Capa de corazones y pétalos rosas flotantes -->
+  <div class="capa-flotante" id="capaFlotante" aria-hidden="true"></div>
+
+  <main class="escena-principal">
+    <!-- ==================== 1. SOBRE BLANCO CERRADO ==================== -->
+    <div class="contenedor-sobre" id="contenedorSobre">
+      <button type="button" class="sobre" id="botonSobre" aria-label="Abrir carta de amor" aria-expanded="false"
+        aria-controls="escenarioCarta">
+        <!-- Fondo interior del sobre -->
+        <span class="sobre-interior" aria-hidden="true"></span>
+
+        <!-- Hoja doblada que asoma y sale del sobre -->
+        <span class="sobre-carta" aria-hidden="true">
+          <span class="sobre-carta-marco">
+            <svg class="sobre-carta-icono" viewBox="0 0 32 32">
+              <use href="#icono-corazon"></use>
+            </svg>
+          </span>
+        </span>
+
+        <!-- Bolsillo frontal blanco del sobre -->
+        <svg class="sobre-bolsillo" viewBox="0 0 360 232" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="0,0 188,122 0,232" fill="url(#sobre-lado-izq)" stroke="#ead8df" stroke-width="1" />
+          <polygon points="360,0 172,122 360,232" fill="url(#sobre-lado-der)" stroke="#ead8df" stroke-width="1" />
+          <polygon points="0,232 180,104 360,232" fill="url(#sobre-fondo-inf)" stroke="#e5cfd8" stroke-width="1.2" />
+        </svg>
+
+        <!-- Solapa superior animada en 3D -->
+        <span class="sobre-solapa-envoltorio" aria-hidden="true">
+          <span class="sobre-solapa">
+            <svg class="sobre-solapa-svg" viewBox="0 0 360 136" preserveAspectRatio="none">
+              <path d="M0,0 L360,0 L189,129 Q180,135 171,129 Z" fill="url(#sobre-solapa-grad)" stroke="#e5cfd8"
+                stroke-width="1.2" />
+            </svg>
+          </span>
+        </span>
+
+        <!-- Sello de corazón rosa -->
+        <span class="sello-sobre" aria-hidden="true">
+          <svg class="sello-sobre-svg" viewBox="0 0 68 68">
+            <use href="#sello-corazon"></use>
+          </svg>
+        </span>
+      </button>
+
+      <p class="indicacion-sobre" id="indicacionSobre">
+        Toca o haz clic para abrir
+      </p>
+    </div>
+
+    <!-- ============ 2. PLIEGO 3D PARA ANIMACIÓN DE DESDOBLADO ============ -->
+    <div class="escenario-pliego" id="escenarioPliego" aria-hidden="true">
+      <div class="pliego-3d" id="pliego3d">
+        <!-- Tercio central base -->
+        <div class="pliego-panel pliego-panel--centro">
+          <div class="pliego-cara pliego-cara--interna"></div>
+        </div>
+
+        <!-- Tercio superior que se desdobla hacia arriba -->
+        <div class="pliego-panel pliego-panel--superior">
+          <div class="pliego-cara pliego-cara--interna"></div>
+          <div class="pliego-cara pliego-cara--externa"></div>
+        </div>
+
+        <!-- Tercio inferior que se desdobla hacia abajo -->
+        <div class="pliego-panel pliego-panel--inferior">
+          <div class="pliego-cara pliego-cara--interna"></div>
+          <div class="pliego-cara pliego-cara--externa">
+            <svg class="pliego-icono-exterior" viewBox="0 0 32 32">
+              <use href="#icono-corazon"></use>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. CARTA ABIERTA Y LEGIBLE ==================== -->
+    <section class="escenario-carta" id="escenarioCarta" aria-label="Carta de amor" aria-hidden="true">
+      <div class="carta-contenedor">
+        <article class="carta-papel" id="cartaPapel">
+          <!-- Ornamentos de las 4 esquinas (fuera del área de texto) -->
+          <svg class="ornamento-esquina esquina--sup-izq" viewBox="0 0 110 110" aria-hidden="true">
+            <use href="#ornamento-floral-esquina"></use>
+          </svg>
+          <svg class="ornamento-esquina esquina--sup-der" viewBox="0 0 110 110" aria-hidden="true">
+            <use href="#ornamento-floral-esquina"></use>
+          </svg>
+          <svg class="ornamento-esquina esquina--inf-izq" viewBox="0 0 110 110" aria-hidden="true">
+            <use href="#ornamento-floral-esquina"></use>
+          </svg>
+          <svg class="ornamento-esquina esquina--inf-der" viewBox="0 0 110 110" aria-hidden="true">
+            <use href="#ornamento-floral-esquina"></use>
+          </svg>
+
+          <!-- Marco interior que protege el texto para que ningún adorno lo tape -->
+          <div class="carta-marco-interior">
+            <!-- Guirnalda floral superior -->
+            <div class="carta-divisor" aria-hidden="true">
+              <svg class="carta-guirnalda" viewBox="0 0 240 34">
+                <use href="#guirnalda-central"></use>
+              </svg>
+            </div>
+
+            <!-- ============================================================
+                 1. NOMBRE O SALUDO
+                 Escribe aquí debajo (entre <h1> y </h1>) el nombre o saludo.
+                 Ejemplo: Para Sofía,
+                 ============================================================ -->
+            <h1 class="carta-nombre" id="cartaNombre">
+              para mi bomboncito
+          
+
+            </h1>
+
+            <!-- ============================================================
+                 2. MENSAJE DE LA CARTA
+                 Escribe aquí debajo (entre <div> y </div>) todo tu mensaje.
+                 Puedes presionar Enter para crear párrafos y saltos de línea;
+                 la carta crecerá automáticamente sin cortar tu texto.
+                 ============================================================ -->
+            <div class="carta-mensaje" id="cartaMensaje">
+              🌷💗🎀 Mi primer regalo que quiero que tengas es otra pequeña carta, la cual contiene todo lo que me faltó
+              por decirte en la primera carta que te di. En ella expreso lo mucho que te quiero y lo mucho que te
+              necesito a mi lado. 🩷🌸
+
+              Sonará tonto, pero desde el primer momento en que te vi, he deseado todos los días poder estar a tu lado.
+              Cada día que paso lejos de ti me parece eterno. Quiero estar contigo tanto como tú me lo permitas. Estaré
+              a tu lado hasta que te canses de mí y de mi intensidad, porque no pienso separarme de ti, aunque me digas
+              lo contrario. 💞🥺🌹
+
+              Me faltará tiempo, letras y dinero para el hosting para terminar de expresar lo mucho que deseo que
+              podamos estar juntos todo el tiempo que nos sea posible. 💌🦢💗
+
+              Pero, por mientras, confórmate con esta pequeña carta que te quiero dar. 🌷🎀
+
+              Te amo mucho... mucho, mucho. 💗💗💗
+
+              🌸🌹🩷💕🎀💐🌷
+
+            </div>
+
+            <!-- ============================================================
+                 3. TU FIRMA
+                 Escribe aquí debajo (entre <p> y </p>) tu despedida y nombre.
+                 Ejemplo: Con todo mi amor, Tu nombre
+                 ============================================================ -->
+            <p class="carta-firma" id="cartaFirma">
+              Te quiero mucho, cuchurumin🌸
+
+            </p>
+
+            <!-- Guirnalda floral inferior -->
+            <div class="carta-divisor carta-divisor--inferior" aria-hidden="true">
+              <svg class="carta-guirnalda" viewBox="0 0 240 34">
+                <use href="#guirnalda-central"></use>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Botón para cerrar la carta y volver a ver la animación -->
+          <div class="carta-acciones">
+            <button type="button" class="boton-cerrar" id="botonCerrar">
+              <svg class="boton-cerrar-icono" viewBox="0 0 32 32" aria-hidden="true">
+                <use href="#icono-corazon"></use>
+              </svg>
+              <span>Cerrar carta</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>

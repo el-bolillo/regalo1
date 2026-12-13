@@ -1,0 +1,975 @@
+/* ==========================================================================
+   1. VARIABLES Y CONFIGURACIÓN BASE
+   ========================================================================== */
+:root {
+  /* Paleta de rosas y tonos papel */
+  --fondo-luz: #fdf2f6;
+  --fondo-medio: #f7dce6;
+  --fondo-borde: #efc4d4;
+
+  --rosa-100: #fce7f3;
+  --rosa-200: #fbcfe8;
+  --rosa-300: #f9a8d4;
+  --rosa-400: #f472b6;
+  --rosa-500: #ec4899;
+  --rosa-600: #db2777;
+  --rosa-700: #be185d;
+  --rosa-800: #9d174d;
+
+  --papel-fondo: #fffcfd;
+  --papel-borde: #fbcfe8;
+  --tinta-texto: #472834;
+
+  /* Tipografías manuscritas con fuentes de respaldo seguras */
+  --fuente-titulo: "Dancing Script", "Segoe Script", "Apple Chancery",
+    "Snell Roundhand", "Brush Script MT", cursive, Georgia, serif;
+  --fuente-mensaje: "Caveat", "Segoe Script", "Bradley Hand",
+    "Apple Chancery", cursive, Georgia, serif;
+
+  /* Dimensiones adaptables del sobre (desde 320px sin desbordar) */
+  --ancho-sobre: min(86vw, 350px);
+  --alto-sobre: calc(var(--ancho-sobre) * 0.644);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: var(--fuente-mensaje);
+  color: var(--tinta-texto);
+  background-color: var(--fondo-medio);
+  background-image: radial-gradient(
+    circle at 50% 42%,
+    var(--fondo-luz) 0%,
+    var(--fondo-medio) 54%,
+    var(--fondo-borde) 100%
+  );
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.carta-abierta {
+  overflow: hidden;
+}
+
+/* Ocultar hoja de símbolos SVG sin ocupar espacio */
+.definiciones-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   2. ESCENARIO PRINCIPAL Y SOBRE BLANCO
+   ========================================================================== */
+.escena-principal {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 14px;
+}
+
+.contenedor-sobre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 100%;
+  opacity: 1;
+  -webkit-transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    -webkit-transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.contenedor-sobre.es-oculto {
+  opacity: 0;
+  -webkit-transform: translate3d(0, 46px, 0) scale(0.93);
+  transform: translate3d(0, 46px, 0) scale(0.93);
+  pointer-events: none;
+}
+
+/* Botón interactivo del sobre */
+.sobre {
+  position: relative;
+  display: block;
+  width: var(--ancho-sobre);
+  height: var(--alto-sobre);
+  overflow: visible;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  box-shadow:
+    0 24px 52px rgba(136, 19, 55, 0.17),
+    0 8px 20px rgba(136, 19, 55, 0.09);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  transition:
+    -webkit-transform 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sobre:hover:not(:disabled) {
+  -webkit-transform: translate3d(0, -4px, 0);
+  transform: translate3d(0, -4px, 0);
+  box-shadow:
+    0 30px 60px rgba(136, 19, 55, 0.21),
+    0 10px 24px rgba(136, 19, 55, 0.11);
+}
+
+.sobre:focus-visible {
+  outline: 3px solid var(--rosa-600);
+  outline-offset: 7px;
+}
+
+.sobre:disabled {
+  cursor: default;
+}
+
+/* Interior rosado suave del sobre */
+.sobre-interior {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f4dde6 0%, #ebd1dc 100%);
+  border: 1px solid #e4c9d4;
+}
+
+/* Carta doblada dentro del sobre */
+.sobre-carta {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 8%;
+  height: 82%;
+  z-index: 2;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff6fa 100%);
+  border: 1px solid var(--rosa-200);
+  box-shadow: 0 4px 14px rgba(157, 23, 77, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  transition:
+    -webkit-transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.sobre.carta-saliendo .sobre-carta {
+  -webkit-transform: translate3d(0, -64%, 0);
+  transform: translate3d(0, -64%, 0);
+}
+
+.sobre-carta-marco {
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--rosa-200);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sobre-carta-icono {
+  width: 28px;
+  height: 28px;
+  color: var(--rosa-400);
+  opacity: 0.85;
+}
+
+/* Bolsillo frontal blanco */
+.sobre-bolsillo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Envoltorio con perspectiva propia para compatibilidad 3D en Safari iOS */
+.sobre-solapa-envoltorio {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58.6%;
+  z-index: 5;
+  pointer-events: none;
+  -webkit-perspective: 900px;
+  perspective: 900px;
+  transition: z-index 0s linear 0.34s;
+}
+
+.sobre.solapa-abierta .sobre-solapa-envoltorio {
+  z-index: 1;
+}
+
+.sobre-solapa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-transform-origin: 50% 0%;
+  transform-origin: 50% 0%;
+  -webkit-transform: rotateX(0deg);
+  transform: rotateX(0deg);
+  transition:
+    -webkit-transform 0.68s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.68s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.sobre.solapa-abierta .sobre-solapa {
+  -webkit-transform: rotateX(180deg);
+  transform: rotateX(180deg);
+}
+
+.sobre-solapa-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+/* Sello de corazón rosa en el centro del sobre */
+.sello-sobre {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  z-index: 6;
+  width: clamp(46px, 13vw, 56px);
+  height: clamp(46px, 13vw, 56px);
+  pointer-events: none;
+  opacity: 1;
+  -webkit-transform: translate3d(-50%, -50%, 0) scale(1);
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition:
+    -webkit-transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s ease;
+  -webkit-animation: latidoSello 2.5s ease-in-out infinite;
+  animation: latidoSello 2.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sello-sobre-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 10px rgba(190, 24, 93, 0.32));
+}
+
+@-webkit-keyframes latidoSello {
+  0%,
+  100% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale(1);
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+  50% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale(1.07);
+    transform: translate3d(-50%, -50%, 0) scale(1.07);
+  }
+}
+
+@keyframes latidoSello {
+  0%,
+  100% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale(1);
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+  50% {
+    -webkit-transform: translate3d(-50%, -50%, 0) scale(1.07);
+    transform: translate3d(-50%, -50%, 0) scale(1.07);
+  }
+}
+
+.sobre.solapa-abierta .sello-sobre {
+  -webkit-animation: none;
+  animation: none;
+  opacity: 0;
+  -webkit-transform: translate3d(-50%, -50%, 0) scale(1.22);
+  transform: translate3d(-50%, -50%, 0) scale(1.22);
+}
+
+.indicacion-sobre {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.25rem, 3.8vw, 1.55rem);
+  color: var(--rosa-800);
+  text-align: center;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+  transition: opacity 0.35s ease;
+}
+
+.sobre.solapa-abierta + .indicacion-sobre {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   3. ANIMACIÓN 3D DE DESDOBLADO DE HOJA DE PAPEL REAL
+   ========================================================================== */
+.escenario-pliego {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.escenario-pliego.es-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.escenario-pliego.es-desvaneciendo {
+  opacity: 0;
+}
+
+.pliego-3d {
+  position: relative;
+  width: min(92vw, 650px);
+  height: min(74vh, 470px);
+  height: min(74dvh, 470px);
+  min-height: 210px;
+  -webkit-perspective: 1400px;
+  perspective: 1400px;
+  -webkit-transform: translate3d(0, 18px, 0) scale(0.56);
+  transform: translate3d(0, 18px, 0) scale(0.56);
+  transition:
+    -webkit-transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.escenario-pliego.en-centro .pliego-3d {
+  -webkit-transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.pliego-panel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 33.45%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pliego-panel--centro {
+  top: 33.28%;
+  z-index: 1;
+}
+
+.pliego-panel--superior {
+  top: 0;
+  z-index: 2;
+  -webkit-transform-origin: 50% 100%;
+  transform-origin: 50% 100%;
+  -webkit-transform: rotateX(-179.2deg);
+  transform: rotateX(-179.2deg);
+  transition:
+    -webkit-transform 0.64s cubic-bezier(0.25, 0.9, 0.3, 1),
+    transform 0.64s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+.pliego-panel--inferior {
+  top: 66.55%;
+  z-index: 3;
+  -webkit-transform-origin: 50% 0%;
+  transform-origin: 50% 0%;
+  -webkit-transform: rotateX(177.5deg);
+  transform: rotateX(177.5deg);
+  transition:
+    -webkit-transform 0.62s cubic-bezier(0.25, 0.9, 0.3, 1),
+    transform 0.62s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+/* Estado desdoblado de los paneles */
+.pliego-3d.despliegue-inferior .pliego-panel--inferior {
+  -webkit-transform: rotateX(0deg);
+  transform: rotateX(0deg);
+}
+
+.pliego-3d.despliegue-superior .pliego-panel--superior {
+  -webkit-transform: rotateX(0deg);
+  transform: rotateX(0deg);
+}
+
+.pliego-cara {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background-color: var(--papel-fondo);
+  border-left: 1.5px solid var(--papel-borde);
+  border-right: 1.5px solid var(--papel-borde);
+}
+
+.pliego-panel--superior .pliego-cara--interna {
+  border-top: 1.5px solid var(--papel-borde);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-bottom: 1px solid rgba(244, 114, 182, 0.14);
+}
+
+.pliego-panel--centro .pliego-cara--interna {
+  box-shadow: 0 20px 48px rgba(136, 19, 55, 0.14);
+}
+
+.pliego-panel--inferior .pliego-cara--interna {
+  border-bottom: 1.5px solid var(--papel-borde);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  border-top: 1px solid rgba(244, 114, 182, 0.14);
+}
+
+.pliego-cara--externa {
+  -webkit-transform: rotateX(180deg);
+  transform: rotateX(180deg);
+  background: linear-gradient(180deg, #ffffff 0%, #fff4f8 100%);
+  border: 1.5px solid var(--rosa-200);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(136, 19, 55, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pliego-icono-exterior {
+  width: 34px;
+  height: 34px;
+  color: var(--rosa-400);
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   4. CARTA ABIERTA, ADORNOS Y CONTENIDO ADAPTABLE
+   ========================================================================== */
+.escenario-carta {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(16px, 4vw, 36px) 12px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.42s ease, visibility 0.42s ease;
+}
+
+.escenario-carta.es-abierta {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Centrado vertical si el mensaje es corto y scroll completo si es largo */
+.carta-contenedor {
+  width: min(93vw, 650px);
+  max-width: 100%;
+  margin: auto 0;
+}
+
+.carta-papel {
+  position: relative;
+  width: 100%;
+  background-color: var(--papel-fondo);
+  background-image:
+    radial-gradient(circle at 8% 8%, rgba(252, 231, 243, 0.7), transparent 36%),
+    radial-gradient(circle at 92% 92%, rgba(251, 207, 232, 0.55), transparent 38%);
+  border: 1.5px solid var(--papel-borde);
+  border-radius: 16px;
+  padding: clamp(30px, 5.5vw, 48px) clamp(20px, 5vw, 46px) clamp(24px, 4.5vw, 38px);
+  box-shadow:
+    0 26px 64px rgba(136, 19, 55, 0.17),
+    0 8px 24px rgba(136, 19, 55, 0.08);
+  -webkit-transform: translate3d(0, 0, 0) scale(0.99);
+  transform: translate3d(0, 0, 0) scale(0.99);
+  transition:
+    -webkit-transform 0.42s ease,
+    transform 0.42s ease;
+}
+
+.escenario-carta.es-abierta .carta-papel {
+  -webkit-transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Ornamentos florales en las 4 esquinas, fuera de la caja de texto */
+.ornamento-esquina {
+  position: absolute;
+  width: clamp(46px, 10vw, 76px);
+  height: clamp(46px, 10vw, 76px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.esquina--sup-izq {
+  top: 6px;
+  left: 6px;
+}
+
+.esquina--sup-der {
+  top: 6px;
+  right: 6px;
+  -webkit-transform: scaleX(-1);
+  transform: scaleX(-1);
+}
+
+.esquina--inf-izq {
+  bottom: 6px;
+  left: 6px;
+  -webkit-transform: scaleY(-1);
+  transform: scaleY(-1);
+}
+
+.esquina--inf-der {
+  bottom: 6px;
+  right: 6px;
+  -webkit-transform: scale(-1, -1);
+  transform: scale(-1, -1);
+}
+
+/* Marco interior que separa y protege el texto de los adornos */
+.carta-marco-interior {
+  position: relative;
+  z-index: 2;
+  border: 1px solid rgba(249, 168, 212, 0.72);
+  border-radius: 11px;
+  background-color: rgba(255, 255, 255, 0.78);
+  padding: clamp(20px, 4.5vw, 36px) clamp(16px, 4.5vw, 36px);
+}
+
+.carta-divisor {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.carta-divisor--inferior {
+  margin-top: 20px;
+  margin-bottom: 0;
+}
+
+.carta-guirnalda {
+  width: min(100%, 220px);
+  height: auto;
+  display: block;
+}
+
+/* Textos de la carta (respetan saltos de línea y crecen sin cortar palabras) */
+.carta-nombre {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.85rem, 5.2vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--rosa-800);
+  text-align: center;
+  min-height: 2.4rem;
+  margin-bottom: 20px;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.carta-mensaje {
+  font-family: var(--fuente-mensaje);
+  font-size: clamp(1.36rem, 3.8vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.74;
+  color: var(--tinta-texto);
+  min-height: 150px;
+  margin-bottom: 26px;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.carta-firma {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.55rem, 4.4vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--rosa-700);
+  text-align: right;
+  min-height: 2.2rem;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Botón para cerrar la carta */
+.carta-acciones {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.boton-cerrar {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1.5px solid var(--rosa-300);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff6f9 0%, #fce7f3 100%);
+  color: var(--rosa-800);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.2rem, 3.5vw, 1.38rem);
+  font-weight: 700;
+  padding: 10px 26px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 6px 18px rgba(190, 24, 93, 0.13);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  transition:
+    -webkit-transform 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.boton-cerrar:hover:not(:disabled) {
+  -webkit-transform: translate3d(0, -2px, 0);
+  transform: translate3d(0, -2px, 0);
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  box-shadow: 0 10px 22px rgba(190, 24, 93, 0.2);
+}
+
+.boton-cerrar:active:not(:disabled) {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+}
+
+.boton-cerrar:focus-visible {
+  outline: 3px solid var(--rosa-600);
+  outline-offset: 4px;
+}
+
+.boton-cerrar:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.boton-cerrar-icono {
+  width: 18px;
+  height: 18px;
+  color: var(--rosa-500);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. CORAZONES Y PÉTALOS ROSAS FLOTANTES (GPU: transform + opacity)
+   ========================================================================== */
+.capa-flotante {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particula-flotante {
+  position: absolute;
+  bottom: -48px;
+  left: var(--pos-x, 50%);
+  width: var(--tamano, 20px);
+  height: var(--tamano, 20px);
+  opacity: 0;
+  will-change: transform, opacity;
+  -webkit-animation: flotarSuave var(--duracion, 7s) linear forwards;
+  animation: flotarSuave var(--duracion, 7s) linear forwards;
+}
+
+.particula-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Distintos tonos de rosa para pétalos y corazones */
+.tono-rosa-1 { color: var(--rosa-100); }
+.tono-rosa-2 { color: var(--rosa-200); }
+.tono-rosa-3 { color: var(--rosa-300); }
+.tono-rosa-4 { color: var(--rosa-400); }
+.tono-rosa-5 { color: var(--rosa-500); }
+.tono-rosa-6 { color: var(--rosa-600); }
+
+@-webkit-keyframes flotarSuave {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 0, 0) rotate(var(--giro-inicio, 0deg)) scale(var(--escala, 1));
+    transform: translate3d(0, 0, 0) rotate(var(--giro-inicio, 0deg)) scale(var(--escala, 1));
+  }
+  14% {
+    opacity: var(--opacidad-max, 0.82);
+  }
+  84% {
+    opacity: var(--opacidad-max, 0.82);
+  }
+  100% {
+    opacity: 0;
+    -webkit-transform: translate3d(var(--deriva-x, 36px), -112vh, 0) rotate(var(--giro-fin, 220deg)) scale(var(--escala, 1));
+    transform: translate3d(var(--deriva-x, 36px), -112vh, 0) rotate(var(--giro-fin, 220deg)) scale(var(--escala, 1));
+  }
+}
+
+@keyframes flotarSuave {
+  0% {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 0, 0) rotate(var(--giro-inicio, 0deg)) scale(var(--escala, 1));
+    transform: translate3d(0, 0, 0) rotate(var(--giro-inicio, 0deg)) scale(var(--escala, 1));
+  }
+  14% {
+    opacity: var(--opacidad-max, 0.82);
+  }
+  84% {
+    opacity: var(--opacidad-max, 0.82);
+  }
+  100% {
+    opacity: 0;
+    -webkit-transform: translate3d(var(--deriva-x, 36px), -112vh, 0) rotate(var(--giro-fin, 220deg)) scale(var(--escala, 1));
+    transform: translate3d(var(--deriva-x, 36px), -112vh, 0) rotate(var(--giro-fin, 220deg)) scale(var(--escala, 1));
+  }
+}
+
+/* ==========================================================================
+   6. ADAPTACIÓN A MÓVILES PEQUEÑOS (DESDE 320px) Y HORIZONTAL
+   ========================================================================== */
+@media (max-width: 380px) {
+  .escena-principal {
+    padding: 18px 10px;
+  }
+
+  .carta-papel {
+    padding: 26px 14px 20px;
+  }
+
+  .carta-marco-interior {
+    padding: 18px 13px;
+  }
+
+  .ornamento-esquina {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Celulares en orientación horizontal */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --ancho-sobre: min(64vw, 245px);
+  }
+
+  .escena-principal {
+    padding: 12px;
+  }
+
+  .contenedor-sobre {
+    gap: 10px;
+  }
+
+  .pliego-3d {
+    height: min(82vh, 300px);
+    height: min(82dvh, 300px);
+    min-height: 180px;
+  }
+
+  .escenario-carta {
+    padding: 12px;
+  }
+}
+
+/* ==========================================================================
+   7. CONTROL DISCRETO DE MÚSICA DE FONDO
+   ========================================================================== */
+.boton-musica {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 35;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1.5px solid var(--rosa-300);
+  border-radius: 999px;
+  background: rgba(255, 250, 252, 0.92);
+  color: var(--rosa-700);
+  font-family: var(--fuente-titulo);
+  font-size: 1.08rem;
+  font-weight: 700;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 6px 18px rgba(136, 19, 55, 0.14);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  transition:
+    -webkit-transform 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.boton-musica:hover {
+  -webkit-transform: translate3d(0, -2px, 0);
+  transform: translate3d(0, -2px, 0);
+  background: #fce7f3;
+  box-shadow: 0 9px 22px rgba(136, 19, 55, 0.2);
+}
+
+.boton-musica:focus-visible {
+  outline: 3px solid var(--rosa-600);
+  outline-offset: 4px;
+}
+
+.boton-musica-icono {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.boton-musica .icono-sonando {
+  display: none;
+}
+
+.boton-musica.esta-sonando .icono-sonando {
+  display: block;
+  color: var(--rosa-600);
+  -webkit-animation: balanceoNota 2.2s ease-in-out infinite;
+  animation: balanceoNota 2.2s ease-in-out infinite;
+}
+
+.boton-musica.esta-sonando .icono-silencio {
+  display: none;
+}
+
+.boton-musica-texto {
+  display: none;
+  white-space: nowrap;
+  padding-right: 3px;
+}
+
+/* Mostrar aviso sutil únicamente si el navegador pide un primer toque */
+.boton-musica.esperando-toque .boton-musica-texto {
+  display: inline;
+}
+
+@-webkit-keyframes balanceoNota {
+  0%,
+  100% {
+    -webkit-transform: rotate(-7deg) scale(1);
+    transform: rotate(-7deg) scale(1);
+  }
+  50% {
+    -webkit-transform: rotate(8deg) scale(1.08);
+    transform: rotate(8deg) scale(1.08);
+  }
+}
+
+@keyframes balanceoNota {
+  0%,
+  100% {
+    -webkit-transform: rotate(-7deg) scale(1);
+    transform: rotate(-7deg) scale(1);
+  }
+  50% {
+    -webkit-transform: rotate(8deg) scale(1.08);
+    transform: rotate(8deg) scale(1.08);
+  }
+}
+
+/* ==========================================================================
+   8. ACCESIBILIDAD: PREFERENCIA DE MOVIMIENTO REDUCIDO
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .sello-sobre,
+  .boton-musica.esta-sonando .icono-sonando {
+    -webkit-animation: none;
+    animation: none;
+  }
+
+  .contenedor-sobre,
+  .sobre,
+  .sobre-carta,
+  .sobre-solapa,
+  .sello-sobre,
+  .escenario-pliego,
+  .pliego-3d,
+  .pliego-panel--superior,
+  .pliego-panel--inferior,
+  .escenario-carta,
+  .carta-papel,
+  .boton-cerrar,
+  .boton-musica {
+    transition-duration: 0.2s !important;
+  }
+
+  .particula-flotante {
+    display: none !important;
+  }
+}
